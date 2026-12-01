@@ -13,6 +13,8 @@
     { "source": "/nasa", "destination": "/nasa/index.html" },
     { "source": "/nasa/", "destination": "/nasa/index.html" },
     { "source": "/opalena", "destination": "/opalena/index.html" },
-    { "source": "/opalena/", "destination": "/opalena/index.html" }
+    { "source": "/opalena/", "destination": "/opalena/index.html" },
+    { "source": "/sklad", "destination": "/sklad/index.html" },
+    { "source": "/sklad/", "destination": "/sklad/index.html" }
   ]
 }

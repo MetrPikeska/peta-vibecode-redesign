@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sklad a lab 2.13</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{--background:#f6f5f2;--foreground:#1b1b1f;--muted-foreground:#66666f;--card:#ffffff;--border:#dddbd5;--secondary:#ecebe7;--secondary-foreground:#1b1b1f;--radius:8px;--font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--background:#111114;--foreground:#ececf0;--muted-foreground:#9a9aa5;--card:#1b1b20;--border:#2c2c33;--secondary:#26262d;--secondary-foreground:#ececf0}}
+  :root[data-theme="dark"]{--background:#111114;--foreground:#ececf0;--muted-foreground:#9a9aa5;--card:#1b1b20;--border:#2c2c33;--secondary:#26262d;--secondary-foreground:#ececf0}
+  html,body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
+  body{max-width:1100px;margin:0 auto;padding:16px}
+  #c{height:min(70vh,640px)!important}
+</style>
+
+<style>
+  .wrap{position:relative}
+  #c{width:100%;height:520px;display:block;border-radius:var(--radius);background:var(--card);border:1px solid var(--border)}
+  .hud{position:absolute;left:12px;top:10px;font:12px var(--font-sans);color:var(--muted-foreground);line-height:1.5;pointer-events:none}
+  .hud b{color:var(--foreground);font-size:14px}
+  .btns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+  .btns button{font:12px var(--font-sans);background:var(--secondary);color:var(--secondary-foreground);border:1px solid var(--border);border-radius:var(--radius);padding:4px 9px;cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font:12px var(--font-sans);color:var(--muted-foreground)}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style></head><body>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="hud"><b>Sklad + lab · místnost 2.13</b><br>2,70 × 6,20 m · 16,7 m² · světlá výška 2,95 m · 2. NP<br>Táhni = otočit, kolečko = zoom</div>
+  <div class="btns"><button data-v="iso">3D</button><button data-v="top">Půdorys</button><button data-v="door">Od dveří</button><button data-v="sofa">Ze sedačky</button><button data-v="desk">Stůl</button><button data-v="cctv">Kamera</button></div>
+</div>
+<div class="legend">
+  <span style="--c:#f2f2f2">Lednice 60×65×185</span>
+  <span style="--c:#8a8f98">Regál 180×60×200 (5 polic)</span>
+  <span style="--c:#3d4656">Sedačka 200×90</span>
+  <span style="--c:#2b2b2b">TV 55" na stěně + stolek 160×40</span>
+  <span style="--c:#b08455">Stůl 160×75 pod oknem, 2 židle</span>
+  <span style="--c:#e8e8e8">Radiátor</span>
+  <span style="--c:#444">NTB server na poličce 36×45×90 (router, UPS)</span>
+  <span style="--c:#161616">2 monitory 27" na stole, 2 repro u TV</span>
+  <span style="--c:#fafafa">Kamera v rohu u okna (míří na dveře)</span>
+  <span style="--c:#e0503c">Obraz 120×80 nad sedačkou</span>
+  <span style="--c:#88e0c8">Bong na konferenčním stolku</span>
+  <span style="--c:#1a1a1a">Growbox 80×80×160 u levé stěny</span>
+</div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const W=2.70, L=6.20, H=2.95;           // x = šířka, z = délka (0 = chodba, L = okno)
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,0.05,100);
+const ctl=new OrbitControls(cam,canvas); ctl.enableDamping=true; ctl.target.set(W/2,0.9,L/2);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.4));
+const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(6,9,10); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6}); scene.add(sun);
+const lamp=new THREE.PointLight(0xfff2dd,6,8); lamp.position.set(W/2,H-0.2,L/2); scene.add(lamp);
+
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+function box(w,h,d,x,y,z,m,parent=scene){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x+w/2,y+h/2,z+d/2);b.castShadow=b.receiveShadow=true;parent.add(b);return b}
+
+// podlaha
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),mat(0x9c9a94)); floor.rotation.x=-Math.PI/2; floor.position.set(W/2,0,L/2); floor.receiveShadow=true; scene.add(floor);
+// metrová mřížka na podlaze
+const gl=new THREE.LineBasicMaterial({color:0x777777,transparent:true,opacity:.35}); const pts=[];
+for(let x=0;x<=W+1e-6;x+=0.5){pts.push(x,0.002,0,x,0.002,L)} for(let z=0;z<=L+1e-6;z+=0.5){pts.push(0,0.002,z,W,0.002,z)}
+const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3)); scene.add(new THREE.LineSegments(gg,gl));
+
+// stěny jako jednostranné plochy otočené dovnitř: zvenku jsou průhledné (pohled do domečku)
+const wallM=new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.95,side:THREE.FrontSide});
+function wallRect(x0,y0,x1,y1,plane){ // plane: 'n' z=0 (normála +z), 's' z=L (−z), 'w' x=0 (+x), 'e' x=W (−x)
+  const w=x1-x0,h=y1-y0,g=new THREE.PlaneGeometry(w,h),m=new THREE.Mesh(g,wallM);m.receiveShadow=true;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  if(plane==='n'){m.position.set(cx,cy,0)}
+  if(plane==='s'){m.position.set(cx,cy,L);m.rotation.y=Math.PI}
+  if(plane==='w'){m.position.set(0,cy,cx);m.rotation.y=Math.PI/2}
+  if(plane==='e'){m.position.set(W,cy,cx);m.rotation.y=-Math.PI/2}
+  scene.add(m)}
+wallRect(0,0,L,H,'w'); wallRect(0,0,L,H,'e');
+// chodba: dveře 90 cm u levé stěny, výška 2,0 m
+const dX0=0.10,dX1=1.00,dH=2.0;
+wallRect(0,0,dX0,H,'n'); wallRect(dX1,0,W,H,'n'); wallRect(dX0,dH,dX1,H,'n');
+// okno 232 cm, parapet 90, výška 170
+const wX0=0.20,wX1=2.52,wY0=0.90,wY1=2.60;
+wallRect(0,0,wX0,H,'s'); wallRect(wX1,0,W,H,'s'); wallRect(wX0,0,wX1,wY0,'s'); wallRect(wX0,wY1,wX1,H,'s');
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(wX1-wX0,wY1-wY0),new THREE.MeshStandardMaterial({color:0x9fd3f0,transparent:true,opacity:.25,side:THREE.DoubleSide}));
+glass.position.set((wX0+wX1)/2,(wY0+wY1)/2,L-0.01); scene.add(glass);
+box(wX1-wX0,0.03,0.25,wX0,wY0-0.03,L-0.25,mat(0xdddddd)); // parapet
+// dveře pootevřené do místnosti
+const door=new THREE.Group(); door.position.set(dX0,0,0.0); scene.add(door);
+box(dX1-dX0,dH,0.04,0,0,0,mat(0x6b5b4b),door);
+door.rotation.y=-Math.PI*0.42;
+// obrys stěn nahoře
+const edge=new THREE.LineBasicMaterial({color:0x555555});
+const eg=new THREE.BufferGeometry().setFromPoints([[0,0],[W,0],[W,L],[0,L],[0,0]].map(([x,z])=>new THREE.Vector3(x,0,z)));
+const top=eg.clone(); scene.add(new THREE.Line(eg,edge)); const tl=new THREE.Line(top,edge); tl.position.y=H; scene.add(tl);
+
+// regály
+const steel=mat(0x8a8f98), shelfM=mat(0xa7acb4);
+const products=[ [0x4aa3df,'can'],[0x7a4a24,'crate'],[0xc9a66b,'carton'],[0x3b7d4f,'bottle'],[0xd6453d,'can'],[0xc9a66b,'carton'] ];
+let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+function rack(x,z,w=1.8,d=0.6,h=2.0){
+  const g=new THREE.Group(); scene.add(g);
+  for(const [px,pz] of [[0,0],[w-0.04,0],[0,d-0.04],[w-0.04,d-0.04]]) box(0.04,h,0.04,px,0,pz,steel,g);
+  [0.08,0.5,0.92,1.34,1.76].forEach((y,li)=>{box(w,0.025,d,0,y,0,shelfM,g);
+    let cx=0.03; while(cx<w-0.25){const [col,t]=products[Math.floor(rnd()*products.length)];
+      const bw=t==='crate'?0.40:t==='carton'?0.30:0.27, bh=t==='crate'?0.28:t==='carton'?0.25:t==='bottle'?0.32:0.13;
+      if(cx+bw>w-0.03)break; const stack=(t==='can'&&li<4)?2:1;
+      for(let s=0;s<stack;s++) box(bw,bh-0.005,d-0.08,cx,y+0.025+s*bh,0.04,mat(col),g);
+      cx+=bw+0.02+rnd()*0.06;}});
+  g.position.set(x,0,z); return g}
+// SKLAD u dveří (pravá stěna): lednice + regál 180×60
+box(0.62,1.85,0.66,W-0.62,0,0.15,mat(0xf2f2f2));
+box(0.03,0.5,0.03,W-0.66,1.0,0.7,mat(0x999999));
+const r=rack(W,0.95); r.rotation.y=-Math.PI/2;
+// SEZENÍ: sedačka u levé stěny
+const sofaM=mat(0x3d4656), cush=mat(0x4b5568);
+box(0.9,0.42,2.0,0,0,2.95,sofaM); box(0.22,0.85,2.0,0,0,2.95,sofaM);
+box(0.9,0.62,0.16,0,0,2.95,sofaM); box(0.9,0.62,0.16,0,0,4.79,sofaM);
+box(0.66,0.12,0.82,0.22,0.42,3.11,cush); box(0.66,0.12,0.82,0.22,0.42,3.97,cush);
+// koberec
+const rug=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.7),mat(0x7a3b4f)); rug.rotation.x=-Math.PI/2; rug.position.set(1.55,0.004,3.95); scene.add(rug);
+// TV na pravé stěně + TV stolek
+box(0.4,0.5,1.6,W-0.4,0,3.15,mat(0x2b2b2b));
+box(0.05,0.70,1.23,W-0.07,0.85,3.33,mat(0x111111));
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.18,0.65),new THREE.MeshStandardMaterial({color:0x1d3b57,emissive:0x16324a,emissiveIntensity:.9}));
+scr.position.set(W-0.075,1.2,3.945); scr.rotation.y=-Math.PI/2; scene.add(scr);
+// radiátor u pravé stěny mezi TV a stolem
+for(let i=0;i<7;i++) box(0.14,0.6,0.06,W-0.2,0.12,4.85+i*0.075,mat(0xeeeeee));
+// STŮL pod oknem + 2 židle
+const wood=mat(0xb08455);
+box(1.6,0.04,0.75,0.55,0.73,5.4,wood);
+for(const [px,pz] of [[0,0],[1.55,0],[0,0.7],[1.55,0.7]]) box(0.05,0.73,0.05,0.55+px,0,5.4+pz,steel);
+function monitor(x,ang){const g=new THREE.Group(); g.position.set(x,0.77,5.92); g.rotation.y=ang; scene.add(g);
+  box(0.22,0.012,0.18,-0.11,0,-0.06,mat(0x222222),g); box(0.04,0.2,0.03,-0.02,0.01,0.0,mat(0x222222),g);
+  box(0.62,0.37,0.03,-0.31,0.12,-0.03,mat(0x161616),g);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(0.59,0.34),new THREE.MeshStandardMaterial({color:0x10202e,emissive:0x2a5d86,emissiveIntensity:.8}));
+  sc.position.set(0,0.305,-0.031); sc.rotation.y=Math.PI; g.add(sc)}
+monitor(1.03,0.18); monitor(1.67,-0.18);
+box(0.44,0.02,0.14,0.82,0.77,5.48,mat(0x333333)); box(0.44,0.02,0.14,1.48,0.77,5.48,mat(0x333333));
+function chair(x,z){const m=mat(0x2f2f35); box(0.48,0.06,0.48,x,0.45,z,m); box(0.48,0.5,0.06,x,0.5,z-0.02,m); box(0.06,0.45,0.06,x+0.21,0,z+0.21,steel)}
+chair(0.75,4.9); chair(1.5,4.9);
+
+// polička pro server 36×45×90 cm, volně stojící (bez vrtání)
+const shelfX=0,shelfZ=5.45,sW=0.36,sD=0.45;
+for(const [px,pz] of [[0,0],[sW-0.03,0],[0,sD-0.03],[sW-0.03,sD-0.03]]) box(0.03,0.9,0.03,shelfX+px,0,shelfZ+pz,steel);
+for(const y of [0.05,0.45,0.87]) box(sW,0.025,sD,shelfX,y,shelfZ,wood);
+const lap=new THREE.Group(); lap.position.set(0.3,0.895,5.84); lap.rotation.y=Math.PI; scene.add(lap);
+box(0.23,0.018,0.33,0,0,0,mat(0x3a3a40),lap);
+const lid=new THREE.Group(); lid.position.set(0.22,0.018,0); lap.add(lid);
+box(0.012,0.22,0.33,0,0,0,mat(0x3a3a40),lid); lid.rotation.z=-0.25;
+const lscr=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.19),new THREE.MeshStandardMaterial({color:0x0e1a12,emissive:0x1f6b3a,emissiveIntensity:.8}));
+lscr.position.set(-0.001,0.115,0.165); lscr.rotation.y=-Math.PI/2; lid.add(lscr);
+box(0.1,0.03,0.2,0.08,0.475,5.55,mat(0xf0f0f0)); box(0.28,0.16,0.12,0.04,0.075,5.6,mat(0x202020)); // router + UPS
+// REPRODUKTORY po stranách TV
+function speaker(z){box(0.2,0.30,0.17,W-0.32,0.5,z,mat(0x1c1c1c));
+  for(const [y,r] of [[0.72,0.025],[0.6,0.055]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.01,24),mat(0x555555));c.rotation.z=Math.PI/2;c.position.set(W-0.325,y,z+0.085);scene.add(c)}}
+speaker(3.17); speaker(4.56);
+// KAMERA v rohu nad oknem, míří ke dveřím
+const cctv=new THREE.Group(); cctv.position.set(W-0.1,H-0.14,L-0.1); scene.add(cctv);
+box(0.06,0.06,0.06,-0.03,0.06,-0.03,mat(0xdddddd),cctv);
+const cbody=new THREE.Group(); cctv.add(cbody);
+box(0.08,0.08,0.18,-0.04,-0.04,-0.09,mat(0xfafafa),cbody);
+const lens=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.01,20),new THREE.MeshStandardMaterial({color:0x111111,emissive:0x330000}));
+lens.rotation.x=Math.PI/2; lens.position.z=-0.095; cbody.add(lens);
+cbody.lookAt(new THREE.Vector3(0.9,0.6,0.4).sub(cctv.position).add(cctv.position)); cbody.rotateY(Math.PI);
+const fov=new THREE.Mesh(new THREE.ConeGeometry(1.9,6.2,4,1,true),new THREE.MeshBasicMaterial({color:0xff4444,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false}));
+fov.position.set(0,0,-3.1); fov.rotation.x=Math.PI/2; fov.rotation.y=Math.PI/4; cbody.add(fov);
+// OBRAZ nad sedačkou (generované abstraktní plátno)
+const art=document.createElement('canvas'); art.width=600; art.height=400; const a=art.getContext('2d');
+a.fillStyle='#f3ede2'; a.fillRect(0,0,600,400);
+let s2=11; const r2=()=>(s2=(s2*9301+49297)%233280)/233280;
+const pal=['#e0503c','#1f4e8c','#f2c230','#111111','#2a9d8f','#f4a1b5'];
+for(let i=0;i<9;i++){a.fillStyle=pal[i%pal.length];a.globalAlpha=.9;a.beginPath();a.arc(r2()*600,r2()*400,20+r2()*90,0,Math.PI*2);a.fill()}
+a.globalAlpha=1; a.lineCap='round';
+for(let i=0;i<5;i++){a.strokeStyle=pal[(i+2)%pal.length];a.lineWidth=6+r2()*18;a.beginPath();a.moveTo(r2()*600,r2()*400);a.bezierCurveTo(r2()*600,r2()*400,r2()*600,r2()*400,r2()*600,r2()*400);a.stroke()}
+a.fillStyle='#111'; a.fillRect(380,40,26,250); a.fillRect(80,300,300,18);
+box(0.03,0.84,1.24,0,1.23,3.33,mat(0x1a1a1a));
+const pic=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(art),roughness:.9}));
+pic.position.set(0.032,1.65,3.95); pic.rotation.y=Math.PI/2; scene.add(pic);
+// KONFERENČNÍ STOLEK + BONG
+box(0.45,0.04,0.7,1.12,0.4,3.6,wood); for(const [px,pz] of [[0,0],[0.41,0],[0,0.66],[0.41,0.66]]) box(0.04,0.4,0.04,1.12+px,0,3.6+pz,steel);
+const glassM=new THREE.MeshStandardMaterial({color:0x88e0c8,transparent:true,opacity:.45,roughness:.1,metalness:.1});
+const bong=new THREE.Group(); bong.position.set(1.34,0.44,3.8); scene.add(bong);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.075,0.12,24),glassM); base.position.y=0.06; bong.add(base);
+const water=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.07,0.06,24),new THREE.MeshStandardMaterial({color:0x4aa3df,transparent:true,opacity:.6})); water.position.y=0.03; bong.add(water);
+const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.3,20),glassM); tube.position.y=0.27; bong.add(tube);
+const mouth=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.025,0.03,20),glassM); mouth.position.y=0.435; bong.add(mouth);
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.1,12),glassM); stem.position.set(0.04,0.1,0); stem.rotation.z=-0.8; bong.add(stem);
+const bowl=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.008,0.02,12),glassM); bowl.position.set(0.078,0.135,0); bowl.rotation.z=-0.8; bong.add(bowl);
+// GROWBOX 80×80×160 u levé stěny mezi dveřmi a sedačkou
+const gb=new THREE.Group(); gb.position.set(0,0,1.95); scene.add(gb);
+const tent=mat(0x1a1a1a), mylar=new THREE.MeshStandardMaterial({color:0xd8dde2,metalness:.7,roughness:.35});
+const T=0.8,TH=1.6;
+box(0.01,TH,T,0,0,0,tent,gb); box(0.005,TH,T-0.02,0.011,0,0.01,mylar,gb);
+box(T,TH,0.01,0,0,0,tent,gb); box(T,TH,0.005,0,0,0.011,mylar,gb);
+box(T,TH,0.01,0,0,T-0.01,tent,gb); box(T,TH,0.005,0,0,T-0.016,mylar,gb);
+box(T,0.01,T,0,TH-0.01,0,tent,gb); box(T,0.01,T,0,0,0,mylar,gb);
+for(const z of [0,T-0.02]) box(0.02,TH,0.02,T-0.02,0,z,tent,gb);
+const roll=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,T,16),tent); roll.rotation.x=Math.PI/2; roll.position.set(T-0.03,TH-0.08,T/2); gb.add(roll);
+box(0.55,0.03,0.55,0.12,TH-0.22,0.12,new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffc8f0,emissiveIntensity:1.2}),gb);
+const filt=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.3,16),mat(0x2a2a2a)); filt.rotation.x=Math.PI/2; filt.position.set(0.2,TH-0.1,T/2); gb.add(filt);
+const growL=new THREE.PointLight(0xffb0f0,2.2,1.6); growL.position.set(0.4,TH-0.3,T/2); gb.add(growL);
+const leaf=mat(0x3f8f3a), leaf2=mat(0x2f7a2c), pot=mat(0x2b2b2b);
+for(const [px,pz] of [[0.25,0.25],[0.55,0.55],[0.25,0.6]]){
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.1,0.2,20),pot); p.position.set(px,0.1,pz); gb.add(p);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.012,0.6,8),leaf2); st.position.set(px,0.5,pz); gb.add(st);
+  for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(0.16-k*0.03,0.18,7),k%2?leaf:leaf2); c.position.set(px,0.38+k*0.13,pz); c.rotation.y=k; gb.add(c)}}
+// světlo
+box(1.2,0.05,0.15,W/2-0.6,H-0.05,L/2-0.075,new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffee,emissiveIntensity:.6}));
+
+function label(txt,x,y,z,k=1){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  g.font='600 44px system-ui,sans-serif';g.fillStyle='rgba(20,20,24,.78)';const tw=g.measureText(txt).width+36;g.beginPath();g.roundRect((512-tw)/2,10,tw,76,14);g.fill();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,49);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1.6*k,0.3*k,1);s.position.set(x,y,z);s.renderOrder=9;scene.add(s)}
+label('Dveře',0.55,2.25,-0.05);
+label('Lednice',W-0.31,2.1,0.48);
+label('Regál 180×60',W-0.3,2.25,1.85);
+label('Sedačka',0.45,1.15,3.95);
+label('TV',W-0.1,1.75,3.95);
+label('Stůl',1.35,1.2,5.75);
+label('Okno',W/2,2.8,L);
+label('Growbox',0.4,1.85,2.35);
+label('Obraz',0.05,2.2,3.95,.7);
+label('Server',0.2,1.3,5.67,.6);
+label('2 monitory',1.35,1.45,5.9,.6);
+label('Bong',1.34,1.05,3.8,.6);
+label('Kamera',W-0.2,2.6,L-0.25,.7);
+const views={iso:[[-2.6,5.8,-1.6],[W/2,0.6,L/2]],top:[[W/2,10.5,L/2+0.001],[W/2,0,L/2]],door:[[0.6,1.65,0.25],[W/2,1.0,L]],sofa:[[0.35,1.2,3.95],[W,1.15,3.95]],desk:[[1.9,1.7,3.9],[0.9,0.9,5.7]],cctv:[[W-0.16,H-0.2,L-0.16],[0.9,0.6,0.4]]};
+function setView(v){cam.position.set(...views[v][0]);ctl.target.set(...views[v][1]);ctl.update()}
+document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>setView(b.dataset.v)); setView('iso');
+
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas); resize();
+renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,cam)});
+</script></body></html>
