@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nejvytíženější letiště světa</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script defer src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">✈</div>
+    <div><h1>Nejvytíženější letiště světa</h1><p class="subtitle">25 nejvytíženějších letišť podle počtu cestujících (2012)</p></div>
+    <button class="about-button" id="about-open" type="button">O mapě <span aria-hidden="true">↗</span></button>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Přehled letišť">
+      <div class="sidebar-top">
+        <div class="section-heading"><div><p class="eyebrow">PŘEHLED DAT</p><h2>Letiště v číslech</h2></div><span class="section-icon" aria-hidden="true">↗</span></div>
+        <div class="stats" aria-live="polite"><div><strong id="stat-airports">–</strong><span>letišť</span></div><div><strong id="stat-passengers">–</strong><span>mil. cestujících</span></div><div><strong id="stat-countries">–</strong><span>států*</span></div></div>
+        <p class="stats-note">* V&#269;etn&#283; dopln&#283;n&#233;ho st&#225;tu Singapore; viz tir&#225;&#382;.</p>
+        <label class="search-label" for="search">VYHLEDAT LETIŠTĚ</label>
+        <div class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Název, město nebo stát" autocomplete="off"><button id="clear-search" type="button" aria-label="Vymazat vyhledávání" hidden>×</button></div>
+        <div class="list-heading"><span>ŽEBŘÍČEK LETIŠŤ</span><span id="result-count">NAČÍTÁNÍ</span></div>
+      </div>
+      <div class="list-scroll"><div id="airport-list" class="airport-list" aria-live="polite"><p class="message">Načítání dat…</p></div></div>
+      <div class="sidebar-footer"><span>●</span> Pro detail vyberte letiště</div>
+    </aside>
+    <section class="map-wrap" aria-label="Interaktivní mapa letišť"><div id="map"></div><div class="map-label"><span class="map-label-dot"></span> SVĚTOVÁ LETIŠTĚ <span class="map-label-separator">/</span> POČET CESTUJÍCÍCH</div><div id="map-error" class="map-error" hidden></div></section>
+  </main>
+  <dialog id="about-dialog"><div class="dialog-header"><div><p class="eyebrow">O PROJEKTU</p><h2>Tiráž a zdroje</h2></div><button id="about-close" type="button" aria-label="Zavřít">×</button></div><p>Interaktivní mapa 25 nejvytíženějších letišť podle počtu cestujících. Plocha kruhového symbolu je přímo úměrná počtu cestujících.</p><dl><dt>Autor</dt><dd>Bc. Martin Hájek</dd><dt>Pracoviště</dt><dd>Katedra geoinformatiky<br>Univerzita Palackého v Olomouci</dd><dt>Rok zpracování</dt><dd>2026</dd><dt>Tematická data</dt><dd>Data za rok 2012 poskytnutá v rámci cvičení v souboru locations.csv. Původní zdroj a licence dat: k doplnění.</dd><dt>Metodick&#225; pozn&#225;mka</dt><dd>Chyb&#283;j&#237;c&#237; st&#225;t u leti&#353;t&#283; Singapore Changi Airport byl p&#345;i zpracov&#225;n&#237; dat dopln&#283;n jako Singapore. P&#367;vodn&#237; CSV z&#367;stalo beze zm&#283;ny. Administrativní hranice odpovídají aktuálnosti podkladového zdroje, nikoliv nutně stavu v roce 2012. Pokrytí hlavních vnitrostátních jednotek není celosvětově úplné.</dd><dt>Podkladová mapa</dt><dd><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> (CC BY 4.0), data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</dd><dt>Souřadnicový systém</dt><dd>Mapové zobrazení: WGS 84 / Pseudo-Mercator (EPSG:3857)<br>Vstupní souřadnice: WGS 84 (EPSG:4326)</dd><dt>Mapové knihovny</dt><dd><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>, <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a></dd></dl></dialog>
+</body>
+</html>

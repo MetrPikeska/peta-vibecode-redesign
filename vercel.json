@@ -5,7 +5,8 @@
     { "source": "/novy-web/", "destination": "/", "permanent": true },
     { "source": "/novy-web/:path*", "destination": "/", "permanent": true },
     { "source": "/kartogram", "destination": "/kartogram/", "permanent": true },
-    { "source": "/letiste", "destination": "/letiste/", "permanent": true }
+    { "source": "/letiste", "destination": "/letiste/", "permanent": true },
+    { "source": "/hajek_ukol10", "destination": "/hajek_ukol10/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/kartogram/", "destination": "https://acart-8-kartogram.vercel.app/kartogram/" },
@@ -18,6 +19,7 @@
     { "source": "/opalena", "destination": "/opalena/index.html" },
     { "source": "/opalena/", "destination": "/opalena/index.html" },
     { "source": "/sklad", "destination": "/sklad/index.html" },
-    { "source": "/sklad/", "destination": "/sklad/index.html" }
+    { "source": "/sklad/", "destination": "/sklad/index.html" },
+    { "source": "/hajek_ukol10/", "destination": "/hajek_ukol10/index.html" }
   ]
 }
