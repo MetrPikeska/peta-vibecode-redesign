@@ -14,7 +14,7 @@ Computer vision vidí pixel, GIS vidí místo. Zajímá mě to, co potřebuje ob
 
 ## Kontakt
 
-- E-mail: piter.mikeska@gmail.com
+- E-mail: info@petrmikeska.cz
 - Telefon: +420 773 426 330
 - Web: https://petrmikeska.cz
 - LinkedIn: https://www.linkedin.com/in/mikeskapetr
@@ -31,7 +31,7 @@ Computer vision vidí pixel, GIS vidí místo. Zajímá mě to, co potřebuje ob
 - Geolokace značek bez přesného GNSS: multi-view triangulace z desítek průjezdů, least-squares refinement a fúze do jedné entity, ověřená proti detekcím přímo v lidarovém mračnu
 - Klastrování, které opakované detekce poruch vozovky z více průjezdů flotily slučuje do jedné události na silnici; základ pro zpracování v cloudu
 - Dataset engineering a kalibrace: per-track split proti data leakage, deduplikace sekvenčních snímků, kalibrace panoramatického rigu přes COLMAP SfM
-- Stack: Python, PyTorch, Ultralytics YOLOv8/OBB, SAHI, OpenCV, Open3D, PDAL, COLMAP, PostGIS, GeoPandas
+- Stack: Python, PyTorch, Ultralytics YOLOv8/OBB, SAHI, OpenCV, Open3D, PDAL, COLMAP, GeoPandas
 
 ### Spoluzakladatel & technický lead — VečerkaPlus
 duben 2026 – současnost · Frýdek-Místek
@@ -108,7 +108,7 @@ Systém, který z kamer areálu odvozuje obsazenost parkoviště a běží bez o
 
 ### Vehicle Detection na Ortofotomapách
 
-YOLOv8-OBB detekce vozidel na velkoplošných ortofotomapách Olomouce s plnou integrací do GIS workflow. Výsledky prezentovány na mezinárodní konferenci POGEO 2026.
+YOLOv8-OBB detekce vozidel na velkoplošných ortofotomapách Olomouce s plnou integrací do GIS workflow. Semestrální projekt v předmětu POGEO (KGI UP, 2026).
 
 - YOLOv8-OBB + SAHI: inference na snímcích větších, než pojme GPU — workaround pro GTX 1060 3 GB VRAM
 - DBSCAN clusterování detekovaných vozidel + Voronoi-based adresace v GeoPandas a Shapely
@@ -118,7 +118,7 @@ YOLOv8-OBB detekce vozidel na velkoplošných ortofotomapách Olomouce s plnou i
 
 ### AI Map Generation Evaluation
 
-Diplomová práce: první systematické porovnání kvality map generovaných LLM (ChatGPT, Claude, Gemini, Mistral, Perplexity) vs. referenční workflow v ArcGIS Pro pomocí objektních metrik a kartografické analýzy.
+Diplomová práce: systematické porovnání kvality map generovaných LLM (ChatGPT, Claude, Gemini, Mistral, Perplexity) vs. referenční workflow v ArcGIS Pro pomocí objektních metrik a kartografické analýzy.
 
 - Batch pipeline v Pythonu: hodnocení map z 5 LLM modelů pomocí GIS metrik a kartografické analýzy
 - Kvantitativní i kvalitativní porovnání a interaktivní Leaflet webmapa s choropleth vizualizací výsledků
@@ -266,4 +266,4 @@ Střední škola informačních technologií (https://www.ssinfotech.cz/) · Fr�
 
 ---
 
-Aktualizováno: 2026-10-05
+Aktualizováno: 2026-12-19

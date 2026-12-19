@@ -99,7 +99,7 @@
   }
 
   entry-head(
-    [#text(weight: "semibold")[#role] #text(fill: muted)[—] #org],
+    [#text(weight: "semibold")[#role] #text(fill: muted)[–] #org],
     tr(item.period, lang),
     sub: {
       tr(item.place, lang)

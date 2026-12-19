@@ -151,7 +151,7 @@
 
 #let cv(lang: "cz", name: "Petr Mikeska", subject: "", body) = {
   set document(
-    title: name + " — " + (if lang == "en" { "CV" } else { "Životopis" }),
+    title: name + " – " + (if lang == "en" { "CV" } else { "Životopis" }),
     author: name,
     description: subject,
     // `none`, ne `auto` — PDF pak vychází bajt po bajtu stejné a přegenerování

@@ -1,6 +1,6 @@
 # CV
 
-Životopis sázený v [Typstu](https://typst.app). Jeden zdroj faktů, osm PDF.
+Životopis sázený v [Typstu](https://typst.app). Jeden zdroj faktů, deset PDF.
 
 `cv/` je mimo Vite graf — `npm run build` se ho nedotkne. Hotová PDF ale končí
 v `public/assets/resume/`, odkud je Vite kopíruje do `dist/`, takže odkaz
@@ -8,12 +8,29 @@ v `public/assets/resume/`, odkud je Vite kopíruje do `dist/`, takže odkaz
 
 ## Sestavení
 
+Windows:
+
 ```powershell
 winget install --id Typst.Typst     # jednou; potřeba restart shellu kvůli PATH
-.\cv\build.ps1                      # všech 8 PDF
+.\cv\build.ps1                      # všech 10 PDF
 .\cv\build.ps1 -Variant gis -Lang en -Open
 .\cv\build.ps1 -Png                 # náhledy místo PDF
 ```
+
+Linux:
+
+```bash
+curl -sL https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz | tar xJ -C /tmp
+install -Dm755 /tmp/typst-x86_64-unknown-linux-musl/typst ~/.local/bin/typst
+
+./cv/build.sh                       # všech 10 PDF
+./cv/build.sh --variant gis --lang en --open
+./cv/build.sh --png
+```
+
+`build.sh` a `build.ps1` drží stejnou matici, stejné názvy výstupů a stejné
+přepínače typstu (`--ignore-system-fonts`), takže sazba dopadne na obou strojích
+stejně. Změna v jednom skriptu patří i do druhého.
 
 Iterace na jedné variantě je rychlejší přes watch:
 
@@ -61,6 +78,22 @@ v řetězci se markup nevysází.
 
 Čísla se píšou s běžnou mezerou (`199 800`); na nezlomitelnou je převede
 show rule v `lib/template.typ`.
+
+### Hustota textu
+
+Odrážka je jedna řádka, do dvaceti slov. Profil jsou tři věty, do padesáti slov.
+Co se nevejde, patří do rozhovoru, ne do CV: středník skládající tři fakta za sebe
+a přílepek za pomlčkou jsou znamení, že odrážka nese dvě věci a má se rozdělit
+nebo zkrátit.
+
+Kontrola po sazbě:
+
+```bash
+pdftotext -layout public/assets/resume/Petr_Mikeska_CV.pdf - | grep -c $'\u2014'
+```
+
+Musí vyjít nula. Em dash (—) není český znak; česká pomlčka je en dash (–) s mezerami
+a v celém `cv/` se píše jen ten.
 
 ### Tagy
 
@@ -118,6 +151,17 @@ Fakta pocházejí z `src/data/content.ts` (kanonická česká verze webu),
 `CLAUDE_PORTFOLIO_CONTEXT.md` a `PRODUCT.md`. **Ne** z `src/data/content.en.ts` —
 ten je vůči češtině zastaralý (chybí v něm CEDA Maps i VečerkaPlus, Skymaps je
 duplicitní a má špatné datum).
+
+Fakta o práci pro CEDA Maps jsou ověřená proti repozitářům v
+`~/prace/ceda-maps/repos` (`znacky-dataset`, `znacky-lokalizace`, `detekce`,
+`ceda-dash`), ne proti dojmu. Co z nich nejde doložit, v CV nestojí. Konkrétně
+tam **nepatří**: produkční nasazení detekční pipeline (produkční `best.pt` je
+cizí, viz `znacky-lokalizace/README.md`), `ST_ClusterDBSCAN` a PostGIS (v žádném
+repu nejsou), StreetNet (data jsou pořád blokovaná na straně CEDA, použitá je
+INSPIRE sada TN-ROAD), SAHI, ONNX Runtime, CVAT a PDAL (všechno jen rešerše nebo
+zvažované varianty; dlaždicová detekce, anotace i čtení LAZ mají vlastní řešení),
+YOLO OBB (detektor je jednotřídní s obyčejnými bboxy) a syntetická augmentace
+scén o počasí (v repech není).
 
 Platí omezení z `PRODUCT.md`: žádné vymyšlené reference ani metriky, a u CEDA Maps
 se popisují metody a řády, ne konkrétní produkční čísla.

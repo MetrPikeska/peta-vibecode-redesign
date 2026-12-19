@@ -36,6 +36,6 @@
 
 #let profile = variants.at(vid)
 
-#show: cv.with(lang: lang, subject: "CV — " + vid)
+#show: cv.with(lang: lang, subject: "CV – " + vid)
 
 #render(profile, lang)

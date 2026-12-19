@@ -178,7 +178,7 @@ export const experience: Experience[] = [
       "Geolokace značek bez přesného GNSS: multi-view triangulace z desítek průjezdů, least-squares refinement a fúze do jedné entity, ověřená proti detekcím přímo v lidarovém mračnu",
       "Klastrování, které opakované detekce poruch vozovky z více průjezdů flotily slučuje do jedné události na silnici; základ pro zpracování v cloudu",
       "Dataset engineering a kalibrace: per-track split proti data leakage, deduplikace sekvenčních snímků, kalibrace panoramatického rigu přes COLMAP SfM",
-      "Stack: Python, PyTorch, Ultralytics YOLOv8/OBB, SAHI, OpenCV, Open3D, PDAL, COLMAP, PostGIS, GeoPandas",
+      "Stack: Python, PyTorch, Ultralytics YOLOv8/OBB, SAHI, OpenCV, Open3D, PDAL, COLMAP, GeoPandas",
     ],
   },
   {
@@ -300,7 +300,7 @@ export const projects: Project[] = [
   {
     title: "Vehicle Detection na Ortofotomapách",
     description:
-      "YOLOv8-OBB detekce vozidel na velkoplošných ortofotomapách Olomouce s plnou integrací do GIS workflow. Výsledky prezentovány na mezinárodní konferenci POGEO 2026.",
+      "YOLOv8-OBB detekce vozidel na velkoplošných ortofotomapách Olomouce s plnou integrací do GIS workflow. Semestrální projekt v předmětu POGEO (KGI UP, 2026).",
     features: [
       "YOLOv8-OBB + SAHI: inference na snímcích větších, než pojme GPU — workaround pro GTX 1060 3 GB VRAM",
       "DBSCAN clusterování detekovaných vozidel + Voronoi-based adresace v GeoPandas a Shapely",
@@ -313,7 +313,7 @@ export const projects: Project[] = [
   {
     title: "AI Map Generation Evaluation",
     description:
-      "Diplomová práce: první systematické porovnání kvality map generovaných LLM (ChatGPT, Claude, Gemini, Mistral, Perplexity) vs. referenční workflow v ArcGIS Pro pomocí objektních metrik a kartografické analýzy.",
+      "Diplomová práce: systematické porovnání kvality map generovaných LLM (ChatGPT, Claude, Gemini, Mistral, Perplexity) vs. referenční workflow v ArcGIS Pro pomocí objektních metrik a kartografické analýzy.",
     features: [
       "Batch pipeline v Pythonu: hodnocení map z 5 LLM modelů pomocí GIS metrik a kartografické analýzy",
       "Kvantitativní i kvalitativní porovnání a interaktivní Leaflet webmapa s choropleth vizualizací výsledků",
@@ -814,7 +814,7 @@ export const publications: Publication[] = [
 ];
 
 export const contact = {
-  email: "piter.mikeska@gmail.com",
+  email: "info@petrmikeska.cz",
   phone: "+420 773 426 330",
   linkedin: "https://www.linkedin.com/in/mikeskapetr",
   github: "https://github.com/MetrPikeska",
